@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#171819" />
+  <title>RedLine — Build. Scale. Repeat.</title>
+  <meta name="description" content="RedLine is a lightweight Node.js broker for isolated workers and message queues." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="RedLine home">
+        <img src="./RedLine Script Logo.png" class="logo-redline" />
+
+        <span class="brand-version">Docs</span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a class="active" href="#overview">Overview</a>
+        <a href="#features">Features</a>
+        <a href="#examples">Examples</a>
+        <a href="#ecosystem">Ecosystem</a>
+        <a href="#footer">About</a>
+      </nav>
+      <div class="top-actions">
+        <a class="github-link" href="https://github.com/" target="_blank" rel="noreferrer">GitHub <span>↗</span></a>
+        <button class="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle theme">☼</button>
+
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" id="overview">
+        <div class="hero-brand">
+
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="status-dot"></span> NODE.JS MESSAGE BROKER</div>
+            <h1>RedLine<span class="period">.</span></h1>
+            <p class="hero-subtitle">Build powerful systems with<br class="desktop-break"> simple, isolated workers.</p>
+            <p class="hero-description">A lightweight broker for Node.js. Route messages, manage worker processes, and
+              keep your application moving.</p>
+            <div class="hero-actions">
+              <a class="button button-primary" href="#examples">Get started <span>→</span></a>
+              <a class="button button-secondary" href="https://github.com/" target="_blank" rel="noreferrer">View on
+                GitHub <span>↗</span></a>
+            </div>
+          </div>
+        </div>
+        <div class="hero-footnote">
+          <span class="line"></span>
+          <span>Broker. Scale. Repeat.</span>
+          <span class="line"></span>
+        </div>
+      </section>
+
+      <section class="features section-wrap" id="features" aria-label="RedLine features">
+        <article class="feature">
+          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24">
+              <path d="M4 16.5 10.5 10l3.2 3.2L21 6" />
+              <path d="M15 6h6v6" />
+            </svg></div>
+          <h2>Performant</h2>
+          <p>Keep work moving with lightweight message routing and dedicated worker processes.</p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24">
+              <path d="M8 3H6a3 3 0 0 0 0 6h2V3Z" />
+              <path d="M8 9h8V3H8v6Z" />
+              <path d="M16 3h2a3 3 0 0 1 0 6h-2V3Z" />
+              <path d="M8 9v6H6a3 3 0 0 1 0-6h2Z" />
+              <path d="M8 15h8v6H8v-6Z" />
+              <path d="M16 9h2a3 3 0 0 1 0 6h-2V9Z" />
+              <path d="M8 21H6a3 3 0 0 1 0-6h2v6Z" />
+              <path d="M16 15h2a3 3 0 0 1 0 6h-2v-6Z" />
+            </svg></div>
+          <h2>Reliable</h2>
+          <p>Separate workloads into focused workers, with clear boundaries and predictable flows.</p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="8.5" />
+              <circle cx="12" cy="12" r="3.2" />
+              <path d="M12 1.8v2.1M22.2 12h-2.1M12 22.2v-2.1M1.8 12h2.1" />
+            </svg></div>
+          <h2>Scalable</h2>
+          <p>Start with a small setup and grow your processing capacity as your application evolves.</p>
+        </article>
+      </section>
+
+      <section class="examples section-wrap" id="examples">
+        <div class="section-heading">
+          <span class="eyebrow">A SMALL LOOK</span>
+          <h2>Simple to get moving.</h2>
+          <p>Keep your application code focused. Let RedLine coordinate the work.</p>
+        </div>
+        <div class="code-grid">
+          <div class="code-card">
+            <div class="code-top">
+              <div class="window-dots"><b></b><b></b><b></b></div><span>producer.js</span><button class="copy-btn"
+                data-copy="const broker = new Broker({ name: 'video-processing' });&#10;broker.emit('transcode', job);">Copy</button>
+            </div>
+            <pre><code><span class="kw">import</span> { Broker } <span class="kw">from</span> <span class="str">'redline'</span>;
+
+<span class="kw">const</span> broker = <span class="kw">new</span> <span class="fn">Broker</span>({
+  name: <span class="str">'video-processing'</span>
+});
+
+broker.<span class="fn">emit</span>(<span class="str">'transcode'</span>, job);</code></pre>
+          </div>
+          <div class="code-card">
+            <div class="code-top">
+              <div class="window-dots"><b></b><b></b><b></b></div><span>worker.js</span><button class="copy-btn"
+                data-copy="worker.listen('transcode', async (job) => {&#10;  await transcode(job);&#10;});">Copy</button>
+            </div>
+            <pre><code><span class="kw">import</span> { Worker } <span class="kw">from</span> <span class="str">'redline'</span>;
+
+<span class="kw">const</span> worker = <span class="kw">new</span> <span class="fn">Worker</span>({
+  group: <span class="str">'video-processing'</span>
+});
+
+worker.<span class="fn">listen</span>(<span class="str">'transcode'</span>, <span class="kw">async</span> (job) =&gt; {
+  <span class="kw">await</span> <span class="fn">transcode</span>(job);
+});</code></pre>
+          </div>
+        </div>
+        <p class="example-note">Two small pieces. One clear message flow. <a href="#">Read the quick start →</a></p>
+      </section>
+
+      <section class="updates section-wrap">
+        <div class="section-heading compact">
+          <span class="eyebrow">FROM THE PROJECT</span>
+          <h2>Latest updates</h2>
+        </div>
+        <div class="updates-list">
+          <a href="#"><time>Coming soon</time><span>Introducing RedLine</span><span class="update-arrow">↗</span></a>
+          <a href="#"><time>Coming soon</time><span>Understanding the broker lifecycle</span><span
+              class="update-arrow">↗</span></a>
+          <a href="#"><time>Coming soon</time><span>Designing workers for reliable processing</span><span
+              class="update-arrow">↗</span></a>
+        </div>
+      </section>
+
+      <section class="ecosystem section-wrap" id="ecosystem">
+        <div class="section-heading compact">
+          <span class="eyebrow">MADE FOR DEVELOPERS</span>
+          <h2>Fits your workflow.</h2>
+          <p>Built around the tools and foundations you already use.</p>
+        </div>
+        <div class="tech-grid" aria-label="Technology ecosystem">
+          <div class="tech-tile"><span class="tech-symbol node">JS</span><span>JavaScript</span></div>
+          <div class="tech-tile"><span class="tech-symbol node-mark">⬡</span><span>Node.js</span></div>
+          <div class="tech-tile"><span class="tech-symbol ts-mark">TS</span><span>TypeScript</span></div>
+          <div class="tech-tile"><span class="tech-symbol">⌁</span><span>Terminal</span></div>
+          <div class="tech-tile"><span class="tech-symbol">⑂</span><span>Git</span></div>
+          <div class="tech-tile"><span class="tech-symbol">◇</span><span>Open source</span></div>
+          <div class="tech-tile"><span class="tech-symbol">IPC</span><span>Process messaging</span></div>
+          <div class="tech-tile"><span class="tech-symbol">API</span><span>Simple API</span></div>
+        </div>
+        <a class="small-link" href="#examples">Explore the examples <span>→</span></a>
+      </section>
+
+      <section class="closing-cta">
+        <div>
+          <span class="eyebrow">READY WHEN YOU ARE</span>
+          <h2>Make your next process<br>run with RedLine.</h2>
+        </div>
+        <a class="button button-primary" href="#examples">Start building <span>→</span></a>
+      </section>
+    </main>
+
+    <footer id="footer">
+      <a class="brand footer-brand" href="#">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>RedLine</span>
+      </a>
+      <span class="footer-tagline">Broker. Scale. Repeat.</span>
+      <div class="footer-links"><a href="#overview">Overview</a><a href="#examples">Documentation</a><a
+          href="https://github.com/" target="_blank" rel="noreferrer">GitHub ↗</a></div>
+      <span class="copyright">© 2026 RedLine</span>
+    </footer>
+  </div>
+  <script>
+    document.querySelectorAll('.copy-btn').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const original = button.textContent;
+        try {
+          await navigator.clipboard.writeText(button.dataset.copy.replaceAll('&#10;', '\\n'));
+          button.textContent = 'Copied';
+          setTimeout(() => button.textContent = original, 1300);
+        } catch {
+          button.textContent = 'Select code';
+          setTimeout(() => button.textContent = original, 1300);
+        }
+      });
+    });
+    document.querySelector('.theme-toggle').addEventListener('click', () => {
+      document.body.classList.toggle('light-mode');
+    });
+  </script>
+</body>
+
+</html>
