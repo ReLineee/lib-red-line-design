@@ -4,7 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>RedLine Documentation — Introduction</title>
+  <meta name="description" content="RedLine worker broker documentation and setup guide">
+  <title>RedLine — Worker setup guide</title>
   <link rel="stylesheet" href="style.css">
 </head>
 
@@ -12,40 +13,33 @@
   <div class="docs-layout">
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-top">
-        <a class="brand" href="#"><span class="brand-mark">R</span><span>RedLine</span></a>
-        <span class="docs-label">DOCUMENTATION</span>
+        <div class="brand"><span class="brand-mark">R</span><span>RedLine</span></div>
+        <span class="docs-label">DOCUMENTATION · v1.0</span>
       </div>
-
       <nav class="contents-nav" aria-label="Documentation contents">
         <div class="nav-section">
-          <a class="nav-heading current" href="#introduction">1. GETTING STARTED</a>
-          <a class="nav-child selected" href="#introduction">1.1 Introduction</a>
-          <a class="nav-child" href="#quick-start">1.2 Quick start</a>
-          <a class="nav-child" href="#installation">1.3 Installation</a>
+          <a class="nav-heading current" href="#start">1. GETTING STARTED</a>
+          <a class="nav-child selected" href="#overview">1.1 Overview</a>
+          <a class="nav-child" href="#requirements">1.2 Requirements</a>
         </div>
         <div class="nav-section">
-          <a class="nav-heading" href="#concepts">2. CORE CONCEPTS</a>
-          <a class="nav-child" href="#broker">2.1 Broker</a>
-          <a class="nav-child" href="#workers">2.2 Workers</a>
-          <a class="nav-child" href="#messages">2.3 Messages</a>
-          <a class="nav-child" href="#queues">2.4 Queues</a>
+          <a class="nav-heading" href="#architecture">2. ARCHITECTURE</a>
+          <a class="nav-child" href="#roles">2.1 Main components</a>
+          <a class="nav-child" href="#tree">2.2 Project structure</a>
+          <a class="nav-child" href="#lifecycle">2.3 Runtime lifecycle</a>
         </div>
         <div class="nav-section">
-          <a class="nav-heading" href="#guides">3. GUIDES</a>
-          <a class="nav-child" href="#worker-groups">3.1 Worker groups</a>
-          <a class="nav-child" href="#error-handling">3.2 Error handling</a>
-          <a class="nav-child" href="#scaling">3.3 Scaling</a>
+          <a class="nav-heading" href="#setup">3. BUILD THE SYSTEM</a>
+          <a class="nav-child" href="#step-one">3.1 Create folders</a>
+          <a class="nav-child" href="#step-two">3.2 Configure the broker</a>
+          <a class="nav-child" href="#step-three">3.3 Define worker logic</a>
+          <a class="nav-child" href="#step-four">3.4 Subscribe and consume</a>
+          <a class="nav-child" href="#step-five">3.5 Connect your route</a>
         </div>
         <div class="nav-section">
-          <a class="nav-heading" href="#api">4. API REFERENCE</a>
-          <a class="nav-child" href="#broker-api">4.1 Broker API</a>
-          <a class="nav-child" href="#worker-api">4.2 Worker API</a>
-          <a class="nav-child" href="#queue-api">4.3 Queue API</a>
-        </div>
-        <div class="nav-section">
-          <a class="nav-heading" href="#operations">5. OPERATIONS</a>
-          <a class="nav-child" href="#configuration">5.1 Configuration</a>
-          <a class="nav-child" href="#monitoring">5.2 Monitoring</a>
+          <a class="nav-heading" href="#reference">4. REFERENCE</a>
+          <a class="nav-child" href="#message">4.1 Message lifecycle</a>
+          <a class="nav-child" href="#important">4.2 Important notes</a>
         </div>
       </nav>
       <div class="sidebar-footer"><span class="red-dot"></span> RedLine Documentation <span class="version">v1.0</span>
@@ -54,132 +48,395 @@
 
     <main class="article">
       <div class="article-meta">
-        <div class="breadcrumbs"><a href="#">RedLine Documentation</a><span>›</span><span>Getting started</span></div>
-        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light theme">
-          <span class="theme-icon" aria-hidden="true">☼</span>
-          <span class="theme-label">Light mode</span>
-        </button>
+        <div class="breadcrumbs"><a href="#start">RedLine</a><span>›</span><span>Worker setup</span></div>
+        <button class="theme-toggle" id="themeToggle" type="button"><span class="theme-icon">☼</span><span
+            class="theme-label">Light mode</span></button>
       </div>
-      <h1 id="introduction">1. Getting Started</h1>
-      <h2>1.1 Introduction</h2>
 
-      <h3>What is RedLine?</h3>
-      <p>RedLine is a lightweight message broker for Node.js applications. It provides a simple way to move
-        time-consuming work away from your main application flow and let dedicated workers process it.</p>
-      <p>Instead of handling every task directly inside an HTTP request, your application can publish a message to a
-        broker. The broker then delivers that work to a worker that knows how to handle it. This keeps responsibilities
-        separated and makes your application easier to maintain.</p>
+      <header id="start">
+        <div class="eyebrow">NODE.JS · WORKER BROKER</div>
+        <h1>Build a worker system with RedLine</h1>
+        <p class="lead">A practical walkthrough of the project structure shown in the examples: configure a broker,
+          define the code that runs inside each worker, then subscribe to a message and consume its result.</p>
+      </header>
 
-      <h3>How does it work?</h3>
-      <p>A typical RedLine setup contains three parts:</p>
-      <ul>
-        <li><strong>Producer:</strong> the part of your application that creates and sends a task.</li>
-        <li><strong>Broker:</strong> the component that receives messages and routes them to the correct worker.</li>
-        <li><strong>Worker:</strong> a separate task handler that processes the message.</li>
-      </ul>
+      <section id="overview">
+        <h2>1.1 Overview</h2>
+        <p>RedLine is used here to move work out of the normal request-handling flow. Your application sends a message,
+          the broker routes it to a worker, and the worker executes the task.</p>
+        <p>The key idea is to keep these responsibilities separate:</p>
+        <ul>
+          <li><strong>Your application / controller:</strong> decides when a job should be requested.</li>
+          <li><strong>Broker:</strong> manages the worker group and message delivery.</li>
+          <li><strong>Worker:</strong> runs the task logic and sends a result back.</li>
+        </ul>
+        <div class="callout"><strong>Follow the order in this guide.</strong> First create the broker, then define the
+          worker program, and finally connect the application code to the broker.</div>
+      </section>
 
-      <div class="diagram" role="img"
-        aria-label="Producer sends a message to the RedLine broker, which dispatches it to a worker">
-        <div class="diagram-box"><strong>Producer</strong><small>Your application</small></div>
-        <div class="diagram-connection"><span>message</span><i></i></div>
-        <div class="diagram-box broker"><strong>RedLine Broker</strong><small>Routes the task</small></div>
-        <div class="diagram-connection"><span>dispatch</span><i></i></div>
-        <div class="diagram-box"><strong>Worker</strong><small>Runs the job</small></div>
-      </div>
-      <p>The producer does not need to know how the worker performs the task. It only needs to send a message describing
-        the work. This separation allows you to change or add workers without changing the producer's logic.</p>
+      <section id="requirements">
+        <h2>1.2 Requirements</h2>
+        <ul>
+          <li>Node.js with ES modules enabled.</li>
+          <li>A project that can install npm packages.</li>
+          <li>The <code style="color: #b444a9;">nahdi-redline</code> package used by the examples.</li>
+        </ul>
+        <pre><code>npm install nahdi-redline</code></pre>
+        <p>These examples document the API names and usage visible in the supplied code. Check the package's current
+          README for any version-specific options.</p>
+      </section>
 
-      <h3>What can I use RedLine for?</h3>
-      <p>Background workers are useful whenever a task does not need to block the user's request. For example:</p>
-      <ul>
-        <li>Processing uploaded images and generating thumbnails.</li>
-        <li>Transcoding videos or extracting video metadata.</li>
-        <li>Sending emails and notifications.</li>
-        <li>Generating reports and exporting files.</li>
-        <li>Running scheduled or resource-intensive jobs.</li>
-      </ul>
+      <section id="architecture">
+        <h2>2. Architecture</h2>
+        <h3 id="roles">2.1 Main components</h3>
+        <div class="diagram"
+          aria-label="Application sends a job to the broker, broker dispatches it to a worker, and the result returns to the application">
+          <div class="diagram-box"><strong>Application</strong><small>Route / controller</small></div>
+          <div class="diagram-connection"><span>subscribe / job</span><i></i></div>
+          <div class="diagram-box broker"><strong>Broker</strong><small>Worker manager</small></div>
+          <div class="diagram-connection"><span>dispatch</span><i></i></div>
+          <div class="diagram-box"><strong>Worker</strong><small>Executes task</small></div>
+        </div>
 
-      <h3 id="quick-start">Quick start</h3>
-      <p>The following example shows the basic shape of publishing a task. The exact API may vary as your RedLine
-        implementation evolves.</p>
-      <pre><code><span class="code-keyword">const</span> broker = <span class="code-keyword">new</span> Broker({
-  name: <span class="code-string">'image-processing'</span>
+        <p>When the worker finishes, it sends a message containing the original job data and its status. The
+          broker-facing application code can receive that data through the consumer callback shown later.</p>
+
+        <h3 id="tree">2.2 Project structure</h3>
+        <p>Create the following structure. The <code>workers/</code> directory is generated by the worker-spawning
+          method in this example; you do not need to write each generated worker file by hand.</p>
+        <pre
+          style="background:#ebebeb;color:#383a42;padding:26px 30px;border:1px solid #e2e5ec;border-radius:12px;box-shadow:0 5px 20px rgba(30,40,60,0.06);font-family:'Fira Code','JetBrains Mono',monospace;font-size:13px;line-height:1.9;overflow-x:auto;">
+
+<span style="color:#4078f2;font-weight:700;">my-app/</span>
+│
+├── <span style="color:#000000;font-weight:700;">workers/</span> <span style="color:#a0a1a7;font-style:italic;"># generated at runtime</span>
+│   ├── <span style="color:#ff2b6a;">worker-quee.js</span>
+│   ├── <span style="color:#ff2b6a;">worker1.js</span>
+│   ├── <span style="color:#ff2b6a;">worker2.js</span>
+│   └── <span style="color:#a0a1a7;font-style:italic;">...</span>
+│
+└── <span style="color:#000000;font-weight:700;">server1/</span>
+    │
+    ├── <span style="color:#000000;font-weight:700;">worker-templates/</span>
+    │   └── <span style="color:#000;">templates.js</span>
+    │
+    ├── <span style="color:#000000;font-weight:700;">controller/</span>
+    │   └── <span style="color:#e45649;font-weight:700;">test.controller.js</span>
+    │
+    ├── <span style="color:#000000;font-weight:700;">config-Broker/</span>
+    │   └── <span style="color:#000;">config.js</span>
+    │
+    ├── <span style="color:#000000;font-weight:700;">routes/</span>
+    │   └── <span style="color:#000;">test.route.js</span>
+    │
+    ├── <span style="color:#986801;">package.json</span>
+    │
+    └── <span style="color:#0184bc;font-weight:700;">server.js</span>
+</pre>
+
+
+        <div class="note"><strong>Folder naming:</strong> keep <code style="color: #ff2b6a;">worker-templates</code> for
+          the worker
+          program/template, and <code style="color: #ff2b6a;">config-Broker</code> for the broker instance. The
+          generated <code style="color: #ff2b6a;">workers</code>
+          folder is
+          an output of your setup.</div>
+
+        <h3 id="lifecycle">2.3 Runtime lifecycle</h3>
+        <ol class="steps compact">
+          <li><strong>Broker setup:</strong> create one broker instance and tell it how many workers to start.</li>
+          <li><strong>Worker definition:</strong> type your logic inside templates.js and
+            call <code style="color: #ff2b6a;">MethodespawnWorkers()</code> to
+            create/start the worker
+            processes, according to the package implementation.</li>
+          <li><strong>Message registration:</strong> register the message type with <code
+              style="color: #ff2b6a;">yourinstance.subscribe()</code>.</li>
+          <li><strong>Result handling:</strong> use <code style="color: #ff2b6a;">yourinstance.consume()</code> to
+            receive worker
+            responses.</li>
+        </ol>
+      </section>
+
+      <section id="setup">
+        <h2>3. Build the system step by step</h2>
+        <p>Each step below tells you exactly which file to open and what belongs there.</p>
+
+        <div class="step-block" id="step-one">
+          <div class="step-heading"><span class="step-number">01</span>
+            <div>
+              <h3>Create the folders</h3>
+              <p class="step-location">Terminal · project root</p>
+            </div>
+          </div>
+          <p>Start with the <code style="color: #ff2b6a;">server1</code> folder and create the three source folders used
+            by this example:</p>
+          <pre><code>mkdir -p my-application/server</code></pre>
+          <pre><code>cd my-application</code></pre>
+
+          <p>After setting up your Node.js project... </p>
+          <pre
+            style="background:#ebebeb;color:#383a42;padding:26px 30px;border:1px solid #e2e5ec;border-radius:12px;box-shadow:0 5px 20px rgba(30,40,60,0.06);font-family:'Fira Code','JetBrains Mono',monospace;font-size:13px;line-height:1.9;overflow-x:auto;">
+
+<span style="color:#4078f2;font-weight:700;">my-app/</span>
+└── <span style="color:#000000;font-weight:700;">server1/</span>
+  ├── <span style="color:#000000;font-weight:700;">controller/</span>
+  │  └── <span style="color:#000;font-weight:700;">test.controller.js</span>
+  ├── <span style="color:#000000;font-weight:700;">routes/</span>
+  │  └── <span style="color:#000;">test.route.js</span>
+  ├── <span style="color:#0c6300;">package.json</span>
+  └── <span style="color:#000;font-weight:700;">server.js</span>
+</pre>
+
+
+        </div>
+
+        <div class="step-block" id="step-two">
+          <div class="step-heading"><span class="step-number">02</span>
+            <div>
+              <h3>Configure the broker</h3>
+              <p class="step-location" style="color: #ff2b6a;">File · <code
+                  style="color: #ff2b6a;">server1/config-Broker/config.js</code></p>
+            </div>
+          </div>
+          <p>This file creates the broker instance. In this example, it is configured to manage five workers. The
+            <code>spawnWorkers</code> value names the directory used for the worker files.
+          </p>
+          <pre><code><span style="color: #b444a9;">import </span> { Broker } from <span style="color: #28734b;"> "nahdi-redline" </span> ;
+
+<span style="color: #b444a9;">export </span> <span style="color: #8b3d83;"> const  </span> BrokersImage = <span style="color: #8b3d83;"> new </span> Broker({
+  numberOfWorkers: 5,
+  spawnWorkers: <span style="color: #28734b;">"workers"</span>,
+  title:<span style="color: #28734b;">"worker"</span>
+
+});</code>
+</pre>
+
+
+
+          <div class="explain"><strong>What each option means in your example</strong>
+            <ul>
+              <li><code style="color: #ff2b6a;">numberOfWorkers: 5</code> — requests a group of five workers.</li>
+              <li><code style="color: #ff2b6a;">spawnWorkers: "workers"</code> — supplies the worker directory name.
+              </li>
+              <li><code style="color: #ff2b6a;">title: "worker"</code> — supplies the worker title/prefix used by your
+                package.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="step-block" id="step-three">
+          <div class="step-heading"><span class="step-number">03</span>
+            <div>
+              <h3>Define the worker logic</h3>
+              <p class="step-location" style="color: #ff2b6a;">File · <code
+                  style="color: #ff2b6a;">server1/worker-templates/templates.js</code></p>
+            </div>
+          </div>
+          <p>This is the important part: write the function that will run inside a worker. The <code>imports</code>
+            array lists dependencies that the generated worker code needs. The worker listens for an IPC message,
+            performs the task, and sends a completion or failure response to its parent process.</p>
+          <pre><code>import { BrokersImage } from "../config-Broker/config.js";
+let imports = [
+  "import sendResponse from ./sendResponse.js"
+  //.. import your lib here
+
+]
+
+function main() {
+
+  process.on("message", async (stream) => {
+    try {
+
+      console.log(`ID operation: ${stream.id}`);
+      // do  your logique here
+
+      sendResponse(stream, {
+        status: "Completed",
+        result:{
+          // send whatever you want data here the most important thing inside object  called result
+          data : "hello",
+          array : [12,4]
+        }
+      })
+
+    } catch (err) {
+
+      sendResponse(stream, {
+        status: "failed",
+
+      })
+
+
+    }
+  });
+  process.on("disconnect", () => {
+    console.log("Parent disconnected from worker");
+  });
+
+}
+BrokersImage.MethodespawnWorkers(main.toString(), imports)
+
+<p style="background-color: #ebebeb;border-radius: 10px;color: black; ">
+
+  After writing or modifying the code, run the following command:
+  node templates.js
+  Whenever you make any changes to the code or update the logic,
+  you must run node templates.js again to ensure that all
+  changes are applied and the output is up to date.
+</p>
+          </code></pre>
+          <div class="note"><strong>Why is the function converted to a string?</strong> Your code passes
+            <code>main.toString()</code> to the spawning method. This indicates that the package uses the function's
+            source as part of preparing worker files. The <code style="color: #ff2b6a">imports</code> array supplies
+            imports needed by that
+            worker code. Confirm the exact generated-file behavior against the package implementation.
+          </div>
+
+        </div>
+
+        <div class="step-block" id="step-four">
+          <div class="step-heading"><span class="step-number">04</span>
+            <div>
+              <h3>Subscribe to a message and consume results</h3>
+              <p class="step-location">File · <code style="color: #ff2b6a;">server1/controller/test.controller.js</code>
+              </p>
+            </div>
+          </div>
+          <p>Import the broker instance created in step 02. Register a consumer callback to handle data returned by
+            workers, then subscribe to the message name that should be handled.</p>
+          <pre><code>import { BrokersImage } from "../config-Broker/config.js";
+
+BrokersImage.consume((data) => {
+  console.log("Worker response:", data);
 });
 
-broker.emit(<span class="code-string">'resize-image'</span>, {
-  imageId: <span class="code-string">'img_123'</span>
-});</code></pre>
+const testcontroller = (req, res) => {
+  BrokersImage.subscribe({
+    message: "foo:job"
+  });
 
-      <h2 id="installation">1.2 Installation</h2>
-      <p>Install RedLine in your Node.js project using your preferred package manager:</p>
-      <pre><code>npm install redline</code></pre>
-      <p>Once installed, you can create a broker and register workers to process the messages your application produces.
-      </p>
+  res.status(200).json({
+    message: "test ok"
+  });
+};
 
-      <h2 id="concepts">2. Core Concepts</h2>
-      <h3 id="broker">2.1 Broker</h3>
-      <p>The broker coordinates message delivery. It receives work from producers and forwards each message to the
-        appropriate worker group.</p>
-      <h3 id="workers">2.2 Workers</h3>
-      <p>Workers contain the logic for a particular task. A worker should have a clear responsibility and should not
-        need to know about unrelated application features.</p>
-      <h3 id="messages">2.3 Messages</h3>
-      <p>A message carries the data required to perform a task. Keep message payloads clear, small, and predictable.</p>
-      <h3 id="queues">2.4 Queues</h3>
-      <p>Queues hold tasks until a worker is ready to process them. Queue behavior depends on the broker configuration
-        and the delivery guarantees provided by your implementation.</p>
+export default testcontroller;</code></pre>
+          <div class="explain"><strong>Understand the two calls</strong>
+            <ul>
+              <li><code style="color: #ff2b6a;">consume(callback)</code> — your callback receives data returned through
+                the broker.</li>
+              <li><code style="color: #ff2b6a;">subscribe({ message: "foo:job" })</code> — registers the message name
+                used by this example.</li>
+            </ul>
+          </div>
+          <div class="warning"><strong>Important:</strong> the supplied example calls <code
+              class="highlight">subscribe()</code> inside
+            the controller. If that controller runs for every HTTP request, it may register the same subscription
+            repeatedly. If the package expects subscriptions to be registered once, move the subscription to application
+            startup. Verify this behavior with the package's API before deploying.</div>
+        </div>
 
-      <h2 id="guides">3. Guides</h2>
-      <p>Learn how to organize workers, handle failures, and grow your processing system as your application needs
-        change.</p>
-      <h3 id="worker-groups">3.1 Worker groups</h3>
-      <h3 id="error-handling">3.2 Error handling</h3>
-      <h3 id="scaling">3.3 Scaling</h3>
-      <h2 id="api">4. API Reference</h2>
-      <h3 id="broker-api">4.1 Broker API</h3>
-      <h3 id="worker-api">4.2 Worker API</h3>
-      <h3 id="queue-api">4.3 Queue API</h3>
-      <h2 id="operations">5. Operations</h2>
-      <h3 id="configuration">5.1 Configuration</h3>
-      <h3 id="monitoring">5.2 Monitoring</h3>
+        <div class="step-block" id="step-five">
+          <div class="step-heading"><span class="step-number">05</span>
+            <div>
+              <h3>Connect the controller to a route</h3>
+              <p class="step-location">File · <code class="highlight">server1/routes/test.routes.js</code> (example)</p>
+            </div>
+          </div>
+          <p>The route connects an HTTP endpoint to the controller. This is the usual Express-style separation: route
+            selects the controller; controller interacts with the broker.</p>
+          <pre><code>import { Router } from "express";
+import testcontroller from "../controller/test.controller.js";
 
-      <div class="article-end"><a href="#introduction">Back to top ↑</a><span>RedLine Documentation</span></div>
+const router = Router();
+
+router.get("/test", testcontroller);
+
+export default router;</code></pre>
+          <p>Then mount that router in your <code class="highlight">server.js</code> using your application's normal
+            Express setup.</p>
+        </div>
+      </section>
+
+      <section id="reference">
+        <h2>4. Reference</h2>
+        <h3 id="message">4.1 Message lifecycle</h3>
+        <p>The worker receives a message object named <code style="color: #8b3d83;">stream</code>.
+
+          contain your data send it by BrokersImage.subscribe({
+          message: "foo:job"
+          })
+          and do the operation and sends the fields back with a status and result.</p>
+        <pre><code>// Example response sent by the worker
+ID operation: <span style="color: #28734b;">#024113214</span>
+{
+    id: <span style="color: #28734b;"> '#024113214' </span>,
+    status: <span style="color: #28734b;">'Completed'  </span>,
+    result: {
+    foo: <span style="color: #28734b;"> 'ff'</span>,
+    arr: <span style="color: #28734b;">[ 1, 24, 43 ]</span>,
+    big: <span style="color: #28734b;">[ [Object] ]</span>,
+    img: <span style="color: #28734b;">'http://content.png</span>'
+   }
+}
+</code></pre>
+
+
+        <h3 id="important">4.2 Important notes</h3>
+        <ul>
+          <li><strong>Do not put task code in <code>config-Broker</code>.</strong> That file configures the broker.</li>
+          <li><strong>Put task code in <code>main()</code>.</strong> This function is the worker-side logic.</li>
+          <li><strong>Do not manually duplicate five worker files</strong> if <code>MethodespawnWorkers()</code>
+            generates them for you.</li>
+          <li><strong>Keep message names consistent.</strong> The name subscribed to by the application must match the
+            message-routing convention expected by your package.</li>
+
+        </ul>
+        <div class="callout"><strong>Remember the separation:</strong> <code>config.js</code> configures the broker →
+          <code>config-routes/config.js</code> defines worker behavior → <code>controller/</code> uses the broker →
+          <code>routes/</code> exposes the controller to HTTP.
+        </div>
+      </section>
+
+      <footer class="article-end"><a href="#start">Back to top ↑</a><span>RedLine Documentation · v1.0</span></footer>
     </main>
   </div>
-
-  <button class="mobile-toggle" id="mobileToggle" aria-label="Open table of contents">☰</button>
+  <button class="mobile-toggle" id="mobileToggle" aria-label="Open table of contents" aria-expanded="false">☰
+    Contents</button>
   <script>
-    const sidebar = document.getElementById('sidebar');
-    const themeToggle = document.getElementById('themeToggle');
+    const sidebar = document.getElementById("sidebar");
+    const mobileToggle = document.getElementById("mobileToggle");
+    const themeToggle = document.getElementById("themeToggle");
 
-    document.getElementById('mobileToggle').addEventListener('click', () => {
-      sidebar.classList.toggle('open');
+    mobileToggle.addEventListener("click", () => {
+      const isOpen = sidebar.classList.toggle("open");
+      mobileToggle.setAttribute("aria-expanded", String(isOpen));
     });
 
-    document.querySelectorAll('.contents-nav a').forEach(link => {
-      link.addEventListener('click', () => {
-        document.querySelectorAll('.contents-nav a').forEach(item => item.classList.remove('selected'));
-        if (link.classList.contains('nav-child')) link.classList.add('selected');
-        sidebar.classList.remove('open');
+    document.querySelectorAll(".contents-nav a").forEach((link) => {
+      link.addEventListener("click", () => {
+        document.querySelectorAll(".contents-nav a").forEach((item) => item.classList.remove("selected"));
+        if (link.classList.contains("nav-child")) link.classList.add("selected");
+        sidebar.classList.remove("open");
+        mobileToggle.setAttribute("aria-expanded", "false");
       });
     });
 
     function applyTheme(theme) {
       document.documentElement.dataset.theme = theme;
-      const lightMode = theme === 'light';
-      themeToggle.setAttribute('aria-label', lightMode ? 'Switch to dark theme' : 'Switch to light theme');
-      themeToggle.innerHTML = lightMode
-        ? '<span class="theme-icon" aria-hidden="true">◐</span><span class="theme-label">Dark mode</span>'
-        : '<span class="theme-icon" aria-hidden="true">☼</span><span class="theme-label">Light mode</span>';
+      const isLight = theme === "light";
+      themeToggle.querySelector(".theme-icon").textContent = isLight ? "◐" : "☼";
+      themeToggle.querySelector(".theme-label").textContent = isLight ? "Dark mode" : "Light mode";
+      themeToggle.setAttribute("aria-label", isLight ? "Switch to dark theme" : "Switch to light theme");
     }
 
-    const savedTheme = localStorage.getItem('redline-docs-theme');
-    applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
+    const savedTheme = localStorage.getItem("redline-docs-theme");
+    applyTheme(savedTheme === "dark" ? "dark" : "light");
 
-    themeToggle.addEventListener('click', () => {
-      const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    themeToggle.addEventListener("click", () => {
+      const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
       applyTheme(nextTheme);
-      localStorage.setItem('redline-docs-theme', nextTheme);
+      localStorage.setItem("redline-docs-theme", nextTheme);
     });
   </script>
 </body>
