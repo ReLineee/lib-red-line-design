@@ -1,0 +1,7 @@
+
+# RedLine - Search Engine Crawling Policy
+
+User-agent: *
+Allow: /
+
+# Allow search engines to crawl public documentation

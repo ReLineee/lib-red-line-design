@@ -5,14 +5,34 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#171819" />
-  <title>RedLine — Build. Scale. Repeat.</title>
-  <meta name="description" content="RedLine is a lightweight Node.js broker for isolated workers and message queues." />
+ 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
     href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="style.css" />
+
+
+  <title>RedLine - High-Performance Message Broker & Job Queue</title>
+
+<meta name="description"
+  content="RedLine is a message broker and distributed job queue designed for heavy operations, background processing, asynchronous tasks, and scalable backend systems.">
+
+<meta name="keywords"
+  content="RedLine, message broker, message queue, job queue, distributed queue, background jobs, heavy operations, task processing, asynchronous processing, backend infrastructure, Node.js message broker">
+
+<meta name="robots" content="index, follow">
+
+<meta property="og:title"
+  content="RedLine - High-Performance Message Broker">
+
+<meta property="og:description"
+  content="Powerful message processing and background job infrastructure for heavy operations.">
+
+<meta property="og:type" content="website">
+
+
 </head>
 
 <body>
@@ -48,7 +68,7 @@
             <p class="hero-description">A lightweight broker for Node.js. Route messages, manage worker processes, and
               keep your application moving.</p>
             <div class="hero-actions">
-              <a class="button button-primary" href="#examples">Get started <span>→</span></a>
+              <a class="button button-primary" href="/redline-docs-page/index.html">Get started <span>→</span></a>
               <a class="button button-secondary" href="https://github.com/" target="_blank" rel="noreferrer">View on
                 GitHub <span>↗</span></a>
             </div>
@@ -113,7 +133,7 @@
   name: <span class="str">'video-processing'</span>
 });
 
-broker.<span class="fn">emit</span>(<span class="str">'transcode'</span>, job);</code></pre>
+broker.<span class="fn">subscribe</span>(<span class="str">{img:"http://img1.png"}</span>);</code></pre>
           </div>
           <div class="code-card">
             <div class="code-top">
@@ -126,8 +146,8 @@ broker.<span class="fn">emit</span>(<span class="str">'transcode'</span>, job);<
   group: <span class="str">'video-processing'</span>
 });
 
-worker.<span class="fn">listen</span>(<span class="str">'transcode'</span>, <span class="kw">async</span> (job) =&gt; {
-  <span class="kw">await</span> <span class="fn">transcode</span>(job);
+worker.<span class="fn">consume</span>((job) =&gt; {
+ console.log(job)
 });</code></pre>
           </div>
         </div>
