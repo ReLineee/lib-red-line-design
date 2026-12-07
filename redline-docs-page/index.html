@@ -307,7 +307,7 @@ BrokersImage.MethodespawnWorkers(main.toString(), imports)
           <pre><code>import { BrokersImage } from "../config-Broker/config.js";
 
 BrokersImage.consume((data) => {
-  console.log("Worker response:", data);
+  console.log("Worker response:", data.result);
 });
 
 const testcontroller = (req, res) => {
